@@ -1,12 +1,426 @@
-﻿<Window x:Class="PROG6212Part1.MainWindow"
+﻿<Window x:Class="ContractClaimSystem.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:PROG6212Part1"
-        mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-    <Grid>
+        Title="Contract Monthly Claim System" Height="750" Width="1000" 
+        MinWidth="900" MinHeight="650"
+        WindowStartupLocation="CenterScreen"
+        Background="#F5F7FA">
 
+    <Window.Resources>
+        <!-- Modern Color Scheme -->
+        <SolidColorBrush x:Key="PrimaryBlue" Color="#2C5AA0"/>
+        <SolidColorBrush x:Key="SecondaryBlue" Color="#1E3A8A"/>
+        <SolidColorBrush x:Key="SuccessGreen" Color="#10B981"/>
+        <SolidColorBrush x:Key="WarningOrange" Color="#F59E0B"/>
+        <SolidColorBrush x:Key="ErrorRed" Color="#EF4444"/>
+        <SolidColorBrush x:Key="LightGray" Color="#F8FAFC"/>
+        <SolidColorBrush x:Key="BorderGray" Color="#E2E8F0"/>
+        <SolidColorBrush x:Key="TextDark" Color="#1E293B"/>
+
+        <!-- Modern Button Style -->
+        <Style x:Key="ModernButton" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource PrimaryBlue}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="15,8"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{StaticResource SecondaryBlue}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- TabItem Style -->
+        <Style x:Key="ModernTabItem" TargetType="TabItem">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border Name="Border" Background="Transparent" 
+                                BorderThickness="0" Padding="20,12">
+                            <ContentPresenter x:Name="ContentSite"
+                                VerticalAlignment="Center"
+                                HorizontalAlignment="Center"
+                                ContentSource="Header"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Border" Property="Background" Value="{StaticResource PrimaryBlue}"/>
+                                <Setter TargetName="ContentSite" Property="TextElement.Foreground" Value="White"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="False">
+                                <Setter TargetName="Border" Property="Background" Value="Transparent"/>
+                                <Setter TargetName="ContentSite" Property="TextElement.Foreground" Value="{StaticResource TextDark}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Modern TextBox Style -->
+        <Style x:Key="ModernTextBox" TargetType="TextBox">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderGray}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+        </Style>
+
+        <!-- Status Style -->
+        <Style x:Key="StatusStyle" TargetType="TextBlock">
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Style.Triggers>
+                <Trigger Property="Text" Value="Pending">
+                    <Setter Property="Foreground" Value="{StaticResource WarningOrange}"/>
+                    <Setter Property="FontWeight" Value="Bold"/>
+                </Trigger>
+                <Trigger Property="Text" Value="Approved">
+                    <Setter Property="Foreground" Value="{StaticResource SuccessGreen}"/>
+                    <Setter Property="FontWeight" Value="Bold"/>
+                </Trigger>
+                <Trigger Property="Text" Value="Rejected">
+                    <Setter Property="Foreground" Value="{StaticResource ErrorRed}"/>
+                    <Setter Property="FontWeight" Value="Bold"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="15">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Modern Header -->
+        <Border Grid.Row="0" Background="{StaticResource PrimaryBlue}" 
+                Padding="20,15" Margin="0,0,0,20">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="📋 " FontSize="28" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <StackPanel>
+                    <TextBlock Text="CONTRACT MONTHLY CLAIM SYSTEM" 
+                              FontSize="20" FontWeight="Bold" Foreground="White"/>
+                    <TextBlock Text="Streamlined claim submission and approval process" 
+                              FontSize="12" Foreground="#E2E8F0" Margin="0,2,0,0"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Modern Tab Control -->
+        <Border Grid.Row="1" Background="White" 
+                BorderBrush="{StaticResource BorderGray}" BorderThickness="1"
+                Padding="0">
+            <TabControl Background="Transparent" BorderThickness="0">
+
+                <!-- LECTURER SUBMISSION TAB -->
+                <TabItem Header="📝 Submit Claim" Style="{StaticResource ModernTabItem}">
+                    <Grid Margin="20">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- New Claim Form -->
+                        <Border Grid.Row="0" Background="{StaticResource LightGray}" 
+                                Padding="20" Margin="0,0,0,20">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="20"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Left Column - Basic Info -->
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Submit New Claim" 
+                                               FontSize="16" FontWeight="Bold" 
+                                               Foreground="{StaticResource TextDark}"
+                                               Margin="0,0,0,15"/>
+
+                                    <!-- Hours Worked -->
+                                    <StackPanel Orientation="Vertical" Margin="0,0,0,12">
+                                        <TextBlock Text="Hours Worked" 
+                                                   FontSize="12" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource TextDark}"
+                                                   Margin="0,0,0,4"/>
+                                        <TextBox x:Name="txtHoursWorked" 
+                                                 Style="{StaticResource ModernTextBox}"
+                                                 Height="35" PreviewTextInput="NumberValidationTextBox"/>
+                                    </StackPanel>
+
+                                    <!-- Hourly Rate -->
+                                    <StackPanel Orientation="Vertical" Margin="0,0,0,12">
+                                        <TextBlock Text="Hourly Rate (R)" 
+                                                   FontSize="12" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource TextDark}"
+                                                   Margin="0,0,0,4"/>
+                                        <TextBox x:Name="txtHourlyRate" 
+                                                 Style="{StaticResource ModernTextBox}"
+                                                 Height="35" PreviewTextInput="DecimalValidationTextBox"/>
+                                    </StackPanel>
+
+                                    <!-- Claim Description -->
+                                    <StackPanel Orientation="Vertical" Margin="0,0,0,12">
+                                        <TextBlock Text="Claim Description" 
+                                                   FontSize="12" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource TextDark}"
+                                                   Margin="0,0,0,4"/>
+                                        <TextBox x:Name="txtClaimDescription" 
+                                                 Style="{StaticResource ModernTextBox}"
+                                                 Height="35"/>
+                                    </StackPanel>
+                                </StackPanel>
+
+                                <!-- Right Column - Additional Info & Submit -->
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Additional Information" 
+                                               FontSize="16" FontWeight="Bold" 
+                                               Foreground="{StaticResource TextDark}"
+                                               Margin="0,0,0,15"/>
+
+                                    <!-- Additional Notes -->
+                                    <StackPanel Orientation="Vertical" Margin="0,0,0,15">
+                                        <TextBlock Text="Additional Notes" 
+                                                   FontSize="12" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource TextDark}"
+                                                   Margin="0,0,0,4"/>
+                                        <TextBox x:Name="txtAdditionalNotes" 
+                                                 Style="{StaticResource ModernTextBox}"
+                                                 Height="80" TextWrapping="Wrap" 
+                                                 AcceptsReturn="True" VerticalScrollBarVisibility="Auto"/>
+                                    </StackPanel>
+
+                                    <!-- File Upload -->
+                                    <StackPanel Orientation="Vertical" Margin="0,0,0,20">
+                                        <TextBlock Text="Supporting Document" 
+                                                   FontSize="12" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource TextDark}"
+                                                   Margin="0,0,0,4"/>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Button Content="📁 Choose File" 
+                                                    Click="BtnBrowse_Click" 
+                                                    Style="{StaticResource ModernButton}"
+                                                    Padding="12,6"/>
+                                            <TextBlock x:Name="txtFileName" 
+                                                       VerticalAlignment="Center" 
+                                                       Margin="10,0,0,0"
+                                                       FontSize="11" Foreground="#64748B"
+                                                       TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                        <TextBlock Text="Allowed: PDF, DOCX, XLSX (Max 5MB)" 
+                                                   FontSize="10" Foreground="#94A3B8"
+                                                   Margin="0,4,0,0"/>
+                                    </StackPanel>
+
+                                    <!-- Submit Button -->
+                                    <Button Content="🚀 Submit Claim" 
+                                            Click="BtnSubmitClaim_Click" 
+                                            Style="{StaticResource ModernButton}"
+                                            Background="{StaticResource SuccessGreen}"
+                                            Height="40" FontSize="14"
+                                            HorizontalAlignment="Left"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- Quick Status Summary -->
+                        <Border Grid.Row="1" Background="White" 
+                                BorderBrush="{StaticResource BorderGray}" BorderThickness="1"
+                                Padding="15">
+                            <StackPanel>
+                                <TextBlock Text="Quick Status Overview" 
+                                           FontSize="14" FontWeight="Bold"
+                                           Foreground="{StaticResource TextDark}"
+                                           Margin="0,0,0,10"/>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                    <Border Background="{StaticResource WarningOrange}" 
+                                            Padding="15,10" Margin="5" CornerRadius="5">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="⏳" FontSize="16" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                            <TextBlock x:Name="txtQuickPending" Text="0 Pending" 
+                                                       FontWeight="Bold" Foreground="White"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Background="{StaticResource SuccessGreen}" 
+                                            Padding="15,10" Margin="5" CornerRadius="5">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="✅" FontSize="16" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                            <TextBlock x:Name="txtQuickApproved" Text="0 Approved" 
+                                                       FontWeight="Bold" Foreground="White"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Background="{StaticResource ErrorRed}" 
+                                            Padding="15,10" Margin="5" CornerRadius="5">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="❌" FontSize="16" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                            <TextBlock x:Name="txtQuickRejected" Text="0 Rejected" 
+                                                       FontWeight="Bold" Foreground="White"/>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                                <TextBlock Text="Go to 'Claim History' tab to view and filter all your claims" 
+                                           FontSize="11" Foreground="#64748B" 
+                                           HorizontalAlignment="Center" Margin="0,10,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </TabItem>
+
+                <!-- CLAIM HISTORY TAB -->
+                <TabItem Header="📊 Claim History" Style="{StaticResource ModernTabItem}">
+                    <Grid Margin="20">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Header -->
+                        <Border Grid.Row="0" Background="{StaticResource LightGray}" 
+                                Padding="15" Margin="0,0,0,15">
+                            <StackPanel>
+                                <TextBlock Text="Your Claim History" 
+                                           FontSize="16" FontWeight="Bold"
+                                           Foreground="{StaticResource TextDark}"/>
+                                <TextBlock Text="View and filter all your submitted claims" 
+                                           FontSize="12" Foreground="#64748B"
+                                           Margin="0,2,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Interactive Status Filter Buttons -->
+                        <StackPanel Grid.Row="1" Orientation="Horizontal" 
+                                    HorizontalAlignment="Center" Margin="0,0,0,20">
+                            <!-- All Button -->
+                            <Button x:Name="btnAll" Content="📊 All (0)" 
+                                    Style="{StaticResource ModernButton}" 
+                                    Background="{StaticResource PrimaryBlue}"
+                                    Click="BtnAll_Click" Margin="5" Width="100" Height="35"/>
+
+                            <!-- Pending Button -->
+                            <Button x:Name="btnPending" Content="⏳ Pending (0)" 
+                                    Style="{StaticResource ModernButton}" 
+                                    Background="{StaticResource WarningOrange}"
+                                    Click="BtnPending_Click" Margin="5" Width="120" Height="35"/>
+
+                            <!-- Approved Button -->
+                            <Button x:Name="btnApproved" Content="✅ Approved (0)" 
+                                    Style="{StaticResource ModernButton}" 
+                                    Background="{StaticResource SuccessGreen}"
+                                    Click="BtnApproved_Click" Margin="5" Width="120" Height="35"/>
+
+                            <!-- Rejected Button -->
+                            <Button x:Name="btnRejected" Content="❌ Rejected (0)" 
+                                    Style="{StaticResource ModernButton}" 
+                                    Background="{StaticResource ErrorRed}"
+                                    Click="BtnRejected_Click" Margin="5" Width="120" Height="35"/>
+                        </StackPanel>
+
+                        <!-- Claims List -->
+                        <Border Grid.Row="2" Background="White" 
+                                BorderBrush="{StaticResource BorderGray}" 
+                                BorderThickness="1">
+                            <DataGrid x:Name="dgLecturerClaims" AutoGenerateColumns="False" 
+                                      IsReadOnly="True" Height="350" BorderThickness="0"
+                                      HeadersVisibility="Column" Background="White">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Claim ID" Binding="{Binding ClaimId}" Width="80"/>
+                                    <DataGridTextColumn Header="Description" Binding="{Binding Description}" Width="*"/>
+                                    <DataGridTextColumn Header="Hours" Binding="{Binding HoursWorked}" Width="60"/>
+                                    <DataGridTextColumn Header="Rate (R)" Binding="{Binding HourlyRate, StringFormat='R {0:N2}'}" Width="80"/>
+                                    <DataGridTextColumn Header="Total (R)" Binding="{Binding TotalAmount, StringFormat='R {0:N2}'}" Width="90"/>
+                                    <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="100">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="HorizontalAlignment" Value="Center"/>
+                                                <Setter Property="Padding" Value="8,4"/>
+                                                <Setter Property="FontSize" Value="11"/>
+                                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Status}" Value="Pending">
+                                                        <Setter Property="Foreground" Value="{StaticResource WarningOrange}"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Status}" Value="Approved">
+                                                        <Setter Property="Foreground" Value="{StaticResource SuccessGreen}"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Status}" Value="Rejected">
+                                                        <Setter Property="Foreground" Value="{StaticResource ErrorRed}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Header="Document" Binding="{Binding DocumentName}" Width="150"/>
+                                    <DataGridTextColumn Header="Submitted" Binding="{Binding SubmissionDate, StringFormat={}{0:dd-MM-yyyy}}" Width="100"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Border>
+                    </Grid>
+                </TabItem>
+
+                <!-- COORDINATOR TAB -->
+                <TabItem Header="👨‍💼 Coordinator Portal" Style="{StaticResource ModernTabItem}">
+                    <Grid Margin="20">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Header -->
+                        <Border Grid.Row="0" Background="{StaticResource LightGray}" 
+                                Padding="15" Margin="0,0,0,15">
+                            <StackPanel>
+                                <TextBlock Text="📋 Pending Claims for Review" 
+                                           FontSize="16" FontWeight="Bold"
+                                           Foreground="{StaticResource TextDark}"/>
+                                <TextBlock Text="Review and approve or reject submitted claims" 
+                                           FontSize="12" Foreground="#64748B"
+                                           Margin="0,2,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Claims Grid -->
+                        <Border Grid.Row="1" Background="White" 
+                                BorderBrush="{StaticResource BorderGray}" 
+                                BorderThickness="1" Margin="0,0,0,15">
+                            <DataGrid x:Name="dgPendingClaims" AutoGenerateColumns="False" 
+                                      SelectionMode="Single" Height="350" BorderThickness="0"
+                                      HeadersVisibility="Column" Background="White">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Claim ID" Binding="{Binding ClaimId}" Width="80"/>
+                                    <DataGridTextColumn Header="Lecturer" Binding="{Binding LecturerName}" Width="150"/>
+                                    <DataGridTextColumn Header="Description" Binding="{Binding Description}" Width="*"/>
+                                    <DataGridTextColumn Header="Hours" Binding="{Binding HoursWorked}" Width="60"/>
+                                    <DataGridTextColumn Header="Rate (R)" Binding="{Binding HourlyRate, StringFormat='R {0:N2}'}" Width="80"/>
+                                    <DataGridTextColumn Header="Total (R)" Binding="{Binding TotalAmount, StringFormat='R {0:N2}'}" Width="90"/>
+                                    <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="120"/>
+                                    <DataGridTextColumn Header="Document" Binding="{Binding DocumentName}" Width="150"/>
+                                    <DataGridTextColumn Header="Submitted" Binding="{Binding SubmissionDate, StringFormat={}{0:dd-MM-yyyy}}" Width="100"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Border>
+
+                        <!-- Action Buttons -->
+                        <StackPanel Grid.Row="2" Orientation="Horizontal" 
+                                    HorizontalAlignment="Right" Margin="0,10,0,0">
+                            <Button Content="✅ Approve Claim" Width="140" Margin="5" 
+                                    Click="BtnApprove_Click" Style="{StaticResource ModernButton}"
+                                    Background="{StaticResource SuccessGreen}"/>
+                            <Button Content="❌ Reject Claim" Width="140" Margin="5" 
+                                    Click="BtnReject_Click" Style="{StaticResource ModernButton}"
+                                    Background="{StaticResource ErrorRed}"/>
+                        </StackPanel>
+                    </Grid>
+                </TabItem>
+            </TabControl>
+        </Border>
     </Grid>
 </Window>
